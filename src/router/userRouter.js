@@ -5,6 +5,7 @@ import { validateJWT } from '../middlewares/validateJwt.js';
 import { isAdminRole } from '../middlewares/isAdminRole.js';
 import {
     createUser,
+    deleteMyAccount,
     deleteUserById,
     getAllUsers,
     getUserByEmail,
@@ -95,6 +96,6 @@ router.delete('/:id', [
     isAdminRole,
     param('id', 'El ID debe ser un UUID válido').isUUID(),
     validateInputs
-], deleteUserById);
+], deleteUserById, deleteMyAccount);
 
 export default router;
