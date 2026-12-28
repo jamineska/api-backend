@@ -373,7 +373,7 @@ export const deleteMyAccount = async (req, resp) => {
         }
 
         // 4. Eliminar el usuario (ON DELETE CASCADE borrará su perfil y datos asociados)
-        await userModel.deleteUser(req.uid);
+        const eliminado = await userModel.deleteUser(req.uid);
 
         // 5. Limpiar la cookie de sesión
         resp.clearCookie("token", {

@@ -52,6 +52,14 @@ router.get('/renew', validateJWT, renewToken);
 // Perfil propio (ruta protegida para cualquier usuario logueado)
 router.get('/profile', validateJWT, getUserProfile);
 
+// Eliminar mi propia cuenta confirmando email y contraseña (Público o Músico)
+router.delete('/me', [
+    validateJWT,
+    check('email', 'El correo electrónico es obligatorio').isEmail().normalizeEmail(),
+    check('password', 'La contraseña es obligatoria').notEmpty(),
+    validateInputs
+], deleteMyAccount);
+
 // ==========================================
 // 2. RUTAS DINÁMICAS (Siempre debajo de las estáticas)
 // ==========================================
@@ -90,12 +98,13 @@ router.patch('/:id/admin', [
     validateInputs
 ], updateUserRoleAndStatus);
 
+
 // Eliminar un usuario (Exclusivo Admin)
 router.delete('/:id', [
     validateJWT,
     isAdminRole,
     param('id', 'El ID debe ser un UUID válido').isUUID(),
     validateInputs
-], deleteUserById, deleteMyAccount);
+], deleteUserById);
 
 export default router;

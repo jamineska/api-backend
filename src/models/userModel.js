@@ -1,5 +1,5 @@
 import { pool } from "../config/pgConnect.js";
-import { userQueries } from "../bbdd/consultasUser.js";
+import { userQueries } from "../bbdd/consultaUser.js";
 
 export const userModel = {
     // 1. Obtener todos los usuarios

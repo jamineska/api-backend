@@ -7,7 +7,7 @@ API REST desarrollada con Node.js y Express, conectado a una base de datos relac
 1. Clona el repositorio:
 
 ```bash
-git clone https://github.com/jamineska/api-postgred-sql
+git clone https://github.com/jamineska/api-backend
 
 ```
 2. Instala dependencias
