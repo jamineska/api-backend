@@ -28,7 +28,7 @@ export const corsOptions = {
         console.warn(`CORS: origen bloqueado -> ${origin}`);
         return callback(null, false); // false = no se añaden cabeceras CORS (el navegador bloquea)
     },
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     optionsSuccessStatus: 204,
     credentials: true // <-- PARA PERMITIR COOKIES
