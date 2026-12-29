@@ -24,7 +24,7 @@ export const userQueries = {
     // 4. Crear un nuevo usuario (role por defecto es 'public' si no se envía 'musician')
     createUser: `
         INSERT INTO users (name, email, password_hash, role) 
-        VALUES ($1, $2, $3, COALESCE($4, 'public')) 
+        VALUES ($1, $2, $3, COALESCE($4::user_role, 'public'::user_role)) 
         RETURNING id, name, email, avatar_url, role, status, created_at
     `,
 
@@ -41,8 +41,8 @@ export const userQueries = {
     // 6. Cambiar rol o estado de cuenta (Exclusivo para el Administrador)
     updateUserRoleAndStatus: `
         UPDATE users 
-        SET role = COALESCE($2, role), 
-            status = COALESCE($3, status)
+        SET role = COALESCE($2::user_role, role), 
+            status = COALESCE($3::account_status, status)
         WHERE id = $1 
         RETURNING id, name, email, role, status
     `,

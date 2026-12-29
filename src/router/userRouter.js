@@ -24,11 +24,53 @@ const router = express.Router();
 // 1. RUTAS ESTÁTICAS
 // ==========================================
 
-// Obtener todos los usuarios (Solo Admin)
-router.get('/', [validateJWT, isAdminRole], getAllUsers);
+/**
+ * @swagger
+ * /users:
+ *   get:
+ *     summary: Obtener todos los usuarios (Solo Admin)
+ *     tags: [Administrador]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de usuarios obtenida correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/User'
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ *       500:
+ *         $ref: '#/components/responses/ErrorServidor'
+ */
+router.get('/', [validateJWT, isAdminRole], getAllUsers); // Obtener todos los usuarios (Solo Admin)
 
-// Crear un nuevo usuario / Registro (Público o Músico)
-router.post('/', [
+
+/**
+ * @swagger
+ * /users/login:
+ *   post:
+ *     summary: Iniciar sesión y obtener token JWT
+ *     tags: [Autenticación]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UserLoginInput'
+ *     responses:
+ *       200:
+ *         description: Inicio de sesión exitoso
+ *       400:
+ *         $ref: '#/components/responses/SolicitudInvalida'
+ *       500:
+ *         $ref: '#/components/responses/ErrorServidor'
+ */
+router.post('/', [ // Crear un nuevo usuario / Registro (Público o Músico)
     check('name', 'El nombre es obligatorio').trim().notEmpty(),
     check('email', 'Debe ser un correo electrónico válido').isEmail().normalizeEmail(),
     check('password', 'La contraseña debe tener al menos 6 caracteres').isLength({ min: 6 }),
@@ -36,24 +78,98 @@ router.post('/', [
     validateInputs
 ], createUser);
 
-// Iniciar sesión
-router.post('/login', [
+
+/**
+ * @swagger
+ * /users/logout:
+ *   post:
+ *     summary: Cerrar sesión del usuario
+ *     tags: [Autenticación]
+ *     responses:
+ *       200:
+ *         description: Sesión cerrada correctamente
+ */
+router.post('/login', [ // Iniciar sesión
     check('email', 'Debe ser un correo electrónico válido').isEmail().normalizeEmail(),
     check('password', 'La contraseña es obligatoria').notEmpty(),
     validateInputs
 ], loginUser);
 
-// Cerrar sesión
-router.post('/logout', logoutUser);
 
-// Renovar token (ruta protegida)
-router.get('/renew', validateJWT, renewToken);
+/**
+ * @swagger
+ * /users/logout:
+ *   post:
+ *     summary: Cerrar sesión del usuario
+ *     tags: [Autenticación]
+ *     responses:
+ *       200:
+ *         description: Sesión cerrada correctamente
+ */
+router.post('/logout', logoutUser); // Cerrar sesión
 
-// Perfil propio (ruta protegida para cualquier usuario logueado)
-router.get('/profile', validateJWT, getUserProfile);
 
-// Eliminar mi propia cuenta confirmando email y contraseña (Público o Músico)
-router.delete('/me', [
+/**
+ * @swagger
+ * /users/renew:
+ *   get:
+ *     summary: Renovar token JWT actual
+ *     tags: [Autenticación]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Token renovado correctamente
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ */
+router.get('/renew', validateJWT, renewToken); // Renovar token (ruta protegida)
+
+
+/**
+ * @swagger
+ * /users/profile:
+ *   get:
+ *     summary: Obtener los datos de la cuenta del usuario autenticado
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Perfil del usuario logueado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ */
+router.get('/profile', validateJWT, getUserProfile); // Perfil propio (ruta protegida para cualquier usuario logueado)
+
+
+/**
+ * @swagger
+ * /users/me:
+ *   delete:
+ *     summary: Eliminar mi propia cuenta confirmando credenciales
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/DeleteAccountInput'
+ *     responses:
+ *       200:
+ *         description: Cuenta eliminada correctamente
+ *       400:
+ *         $ref: '#/components/responses/SolicitudInvalida'
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ */
+router.delete('/me', [ // Eliminar mi propia cuenta confirmando email y contraseña (Público o Músico)
     validateJWT,
     check('email', 'El correo electrónico es obligatorio').isEmail().normalizeEmail(),
     check('password', 'La contraseña es obligatoria').notEmpty(),
@@ -64,22 +180,109 @@ router.delete('/me', [
 // 2. RUTAS DINÁMICAS (Siempre debajo de las estáticas)
 // ==========================================
 
-// Buscar usuario por email
-router.get('/email/:email', [
+/**
+ * @swagger
+ * /users/email/{email}:
+ *   get:
+ *     summary: Buscar un usuario por correo electrónico
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: email
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: email
+ *         description: Correo electrónico del usuario
+ *     responses:
+ *       200:
+ *         description: Usuario encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       404:
+ *         $ref: '#/components/responses/NoEncontrado'
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ */
+router.get('/email/:email', [ // Buscar usuario por email
     validateJWT,
     param('email', 'El email debe ser válido').isEmail(),
     validateInputs
 ], getUserByEmail);
 
-// Obtener usuario por ID (UUID)
-router.get('/:id', [
+
+/**
+ * @swagger
+ * /users/{id}:
+ *   get:
+ *     summary: Obtener usuario por su ID (UUID)
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: UUID del usuario
+ *     responses:
+ *       200:
+ *         description: Usuario encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       404:
+ *         $ref: '#/components/responses/NoEncontrado'
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ */
+router.get('/:id', [ // Obtener usuario por ID (UUID)
     validateJWT,
     param('id', 'El ID debe ser un UUID válido').isUUID(),
     validateInputs
 ], getUserById);
 
-// Actualizar datos básicos de un usuario (nombre, email, avatar)
-router.put('/:id', [
+
+/**
+ * @swagger
+ * /users/{id}:
+ *   put:
+ *     summary: Actualizar datos básicos de un usuario (nombre, email, avatar)
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: UUID del usuario
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UserUpdateInput'
+ *     responses:
+ *       200:
+ *         description: Usuario actualizado correctamente
+ *       400:
+ *         $ref: '#/components/responses/SolicitudInvalida'
+ *       404:
+ *         $ref: '#/components/responses/NoEncontrado'
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ */
+router.put('/:id', [ // Actualizar datos básicos de un usuario (nombre, email, avatar)
     validateJWT,
     param('id', 'El ID debe ser un UUID válido').isUUID(),
     check('name', 'El nombre no puede estar vacío').optional().trim().notEmpty(),
@@ -88,8 +291,40 @@ router.put('/:id', [
     validateInputs
 ], updateUser);
 
-// Cambiar rol o suspender cuenta (Exclusivo Admin)
-router.patch('/:id/admin', [
+
+/**
+ * @swagger
+ * /users/{id}/admin:
+ *   patch:
+ *     summary: Cambiar rol o suspender cuenta de usuario (Exclusivo Admin)
+ *     tags: [Administrador]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: UUID del usuario a modificar
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UserAdminUpdateInput'
+ *     responses:
+ *       200:
+ *         description: Rol o estado actualizado correctamente
+ *       400:
+ *         $ref: '#/components/responses/SolicitudInvalida'
+ *       404:
+ *         $ref: '#/components/responses/NoEncontrado'
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ */
+router.patch('/:id/admin', [ // Cambiar rol o suspender cuenta (Exclusivo Admin)
     validateJWT,
     isAdminRole,
     param('id', 'El ID debe ser un UUID válido').isUUID(),
@@ -99,8 +334,33 @@ router.patch('/:id/admin', [
 ], updateUserRoleAndStatus);
 
 
-// Eliminar un usuario (Exclusivo Admin)
-router.delete('/:id', [
+/**
+ * @swagger
+ * /users/{id}:
+ *   delete:
+ *     summary: Eliminar un usuario por ID (Exclusivo Admin)
+ *     tags: [Administrador]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: UUID del usuario a eliminar
+ *     responses:
+ *       200:
+ *         description: Usuario eliminado correctamente
+ *       404:
+ *         $ref: '#/components/responses/NoEncontrado'
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ *       500:
+ *         $ref: '#/components/responses/ErrorServidor'
+ */
+router.delete('/:id', [ // Eliminar un usuario (Exclusivo Admin)
     validateJWT,
     isAdminRole,
     param('id', 'El ID debe ser un UUID válido').isUUID(),

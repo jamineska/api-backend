@@ -35,5 +35,5 @@ app.use('/api/v1/users', userRouter);
 
 app.listen(port,() => {
     console.log(`servidor a la escucha del puerto ${port}`);
-    console.log('Documentación Swagger en http://localhost:${port}/api-docs');
+    console.log(`Documentación Swagger en http://localhost:${port}/api-docs`);
 });
