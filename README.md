@@ -1,4 +1,4 @@
-# 🎸 API Red de Músicos - País Vasco (Euskadi)
+# 🎸 PROYECTO API Red de Músicos - País Vasco (Euskadi)
 
 API RESTful desarrollada con **Node.js**, **Express** y **PostgreSQL** (`pg`) para conectar, dar visibilidad y promover a músicos y bandas del País Vasco (Araba, Bizkaia y Gipuzkoa), estructurada bajo una arquitectura modular (rutas, controladores, modelos, consultas SQL y middlewares).
 
