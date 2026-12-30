@@ -3,6 +3,7 @@ import { check, param } from 'express-validator';
 import { validateInputs } from '../middlewares/validateInputs.js';
 import { validateJWT } from '../middlewares/validateJwt.js';
 import { isAdminRole } from '../middlewares/isAdminRole.js';
+import { uploadAvatarImg } from '../middlewares/uploadImg.js';
 import {
     createUser,
     deleteMyAccount,
@@ -14,6 +15,7 @@ import {
     loginUser,
     logoutUser,
     renewToken,
+    updateAvatar,
     updateUser,
     updateUserRoleAndStatus
 } from '../controllers/userController.js';
@@ -145,6 +147,44 @@ router.get('/renew', validateJWT, renewToken); // Renovar token (ruta protegida)
  *         $ref: '#/components/responses/NoAutorizado'
  */
 router.get('/profile', validateJWT, getUserProfile); // Perfil propio (ruta protegida para cualquier usuario logueado)
+
+
+/**
+ * @swagger
+ * /users/avatar:
+ *   patch:
+ *     summary: Subir o actualizar la foto de perfil (Avatar) en Cloudinary
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - avatar
+ *             properties:
+ *               avatar:
+ *                 type: string
+ *                 format: binary
+ *                 description: Imagen de perfil (JPG, PNG o WEBP, máximo 5MB)
+ *     responses:
+ *       200:
+ *         description: Avatar actualizado correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       400:
+ *         $ref: '#/components/responses/SolicitudInvalida'
+ *       401:
+ *         $ref: '#/components/responses/NoAutorizado'
+ *       500:
+ *         $ref: '#/components/responses/ErrorServidor'
+ */
+router.patch('/avatar', [validateJWT, uploadAvatarImg], updateAvatar); // Subir o actualizar foto de perfil
 
 
 /**

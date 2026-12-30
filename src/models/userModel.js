@@ -64,7 +64,20 @@ export const userModel = {
         }
     },
 
-    // 6. Actualizar rol o estado (Exclusivo para el Administrador)
+     // 6. Actualizar únicamente el avatar del usuario (Cloudinary)
+    async changeUserAvatar({ id, avatar_url }) {
+        try {
+            const query = userQueries.updateUserAvatar;
+            const parametros = [id, avatar_url];
+            const result = await pool.query(query, parametros);
+            return result.rows[0];
+        } catch (error) {
+            console.log(error);
+            throw error;
+        }
+    },
+
+    // 7. Actualizar rol o estado (Exclusivo para el Administrador)
     async changeUserRoleAndStatus({ id, role, status }) {
         try {
             const query = userQueries.updateUserRoleAndStatus;
@@ -77,7 +90,7 @@ export const userModel = {
         }
     },
 
-    // 7. Eliminar usuario por ID
+    // 8. Eliminar usuario por ID
     async deleteUser(id) {
         try {
             const query = userQueries.deleteUserById;

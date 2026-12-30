@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { userModel } from "../models/userModel.js";
+import { uploadBufferToCloudinary } from "../config/cloudinaryConfig.js";
 
 
 //para la cookie del token
@@ -279,7 +280,49 @@ export const updateUser = async (req, resp) => {
     }
 };
 
-// 10. Actualizar rol o estado de cuenta (Función exclusiva para el Administrador)
+// 10. Actualizar foto de perfil / Avatar (Subida en memoria a Cloudinary)
+export const updateAvatar = async (req, resp) => {
+    try {
+        // 1. Comprobar que viene una imagen en la petición (procesada por Multer)
+        if (!req.file) {
+            return resp.status(400).json({
+                ok: false,
+                msg: "No se ha subido ninguna imagen"
+            });
+        }
+
+        // 2. Subir el buffer en memoria a Cloudinary dentro de la carpeta 'red-musicos/avatars'
+        const result = await uploadBufferToCloudinary(req.file.buffer, 'red-musicos/avatars', 'image');
+        const avatarUrl = result.secure_url;
+
+        // 3. Guardar la URL segura en PostgreSQL usando el req.uid del token
+        const actualizado = await userModel.changeUserAvatar({
+            id: req.uid,
+            avatar_url: avatarUrl
+        });
+
+        if (!actualizado) {
+            return resp.status(404).json({
+                ok: false,
+                msg: "Usuario no encontrado"
+            });
+        }
+
+        resp.status(200).json({
+            ok: true,
+            msg: "Avatar actualizado correctamente",
+            data: actualizado
+        });
+    } catch (error) {
+        console.log(error);
+        resp.status(500).json({
+            ok: false,
+            msg: "Error de servidor al subir el avatar"
+        });
+    }
+};
+
+// 11. Actualizar rol o estado de cuenta (Función exclusiva para el Administrador)
 export const updateUserRoleAndStatus = async (req, resp) => {
     try {
         const { id } = req.params;
@@ -310,7 +353,7 @@ export const updateUserRoleAndStatus = async (req, resp) => {
     }
 };
 
-// 11. Eliminar usuario por ID (Función exclusiva para el Administrador)
+// 12. Eliminar usuario por ID (Función exclusiva para el Administrador)
 export const deleteUserById = async (req, resp) => {
     try {
         const { id } = req.params;
@@ -338,7 +381,7 @@ export const deleteUserById = async (req, resp) => {
     }
 };
 
-/* 12. Eliminar cuenta propia confirmando email y contraseña (cualquier usuario puede borrar su cuenta, público o músico), permitiendo que el propio usuario elimine su cuenta verificando sus credenciales. */
+/* 13. Eliminar cuenta propia confirmando email y contraseña (cualquier usuario puede borrar su cuenta, público o músico), permitiendo que el propio usuario elimine su cuenta verificando sus credenciales. */
 
 export const deleteMyAccount = async (req, resp) => {
     try {

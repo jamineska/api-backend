@@ -38,7 +38,15 @@ export const userQueries = {
         RETURNING id, name, email, avatar_url, role, status
     `,
 
-    // 6. Cambiar rol o estado de cuenta (Exclusivo para el Administrador)
+    // 6. Actualizar únicamente el avatar del usuario (Cloudinary)
+    updateUserAvatar: `
+        UPDATE users 
+        SET avatar_url = $2
+        WHERE id = $1 
+        RETURNING id, name, email, avatar_url, role, status, created_at
+    `,
+
+    // 7. Cambiar rol o estado de cuenta (Exclusivo para el Administrador)
     updateUserRoleAndStatus: `
         UPDATE users 
         SET role = COALESCE($2::user_role, role), 
@@ -47,7 +55,7 @@ export const userQueries = {
         RETURNING id, name, email, role, status
     `,
 
-    // 7. Eliminar usuario por ID
+    // 8. Eliminar usuario por ID
     deleteUserById: `
         DELETE FROM users 
         WHERE id = $1 
