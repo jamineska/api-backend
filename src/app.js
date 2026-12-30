@@ -28,6 +28,15 @@ app.use('/api-docs' , (req, res, next) => {
     swaggerUi.serve,
     swaggerUi.setup(swaggerSpec));
 
+// RUTA DE BIENVENIDA (Raíz)
+app.get('/', (req, res) => {
+  res.json({
+    ok: true,
+    msg: '🎸 Bienvenido a la API Red de Músicos - Euskadi',
+    docs: `${baseUrl}/api-docs`
+  });
+});
+
 //RUTAS DE LA API
 app.use('/api/v1/users', userRouter);
 
