@@ -9,13 +9,12 @@ import { swaggerSpec } from './config/swaggerConfig.js';
 import userRouter from './router/userRouter.js';
 
 
-
-//aqui importaré mis routers de productos y servicios cuando sean creados
+// Aquí importaré los futuros routers: profilesRouter, messagesRouter, likesRouter
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-// MIDDLEWARES GLOBALES (siempre hay que ir antes de la rutas)
+// MIDDLEWARES GLOBALES (siempre antes de la rutas)
 app.use(helmet());
 app.use(cors(corsOptions));
 app.use(express.json());
@@ -25,15 +24,20 @@ app.use(cookieParser());
 app.use('/api-docs' , (req, res, next) => {
     res.removeHeader('content-Security-Policy');
     next();
-}, swaggerUi.setup(swaggerSpec));
+},
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec));
 
-//RUTAS
+//RUTAS DE LA API
 app.use('/api/v1/users', userRouter);
 
-//GET ALL SERVICES <urlBase>/api/v1/productos
+//ARRANQUE DEL SERVIDOR
+const baseUrl = process.env.API_URL
+  ? process.env.API_URL.replace('/api/v1', '')
+  : `http://localhost:${port}`;
 
 
 app.listen(port,() => {
     console.log(`servidor a la escucha del puerto ${port}`);
-    console.log(`Documentación Swagger en http://localhost:${port}/api-docs`);
+    console.log(`Documentación Swagger en ${baseUrl}/api-docs`);;
 });

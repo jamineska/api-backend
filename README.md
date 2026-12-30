@@ -53,7 +53,6 @@ api-backend/
 │   ├── config/          # Configuración de PostgreSQL, CORS y Swagger
 │   ├── controllers/     # Lógica de negocio y respuestas HTTP
 │   ├── database/        # Scripts SQL de creación de tablas y tipos ENUM
-│   ├── helpers/         # Utilidades auxiliares
 │   ├── middlewares/     # Validación de JWT, roles (Admin), entradas y subida multimedia
 │   ├── models/          # Capa de acceso a datos
 │   ├── router/          # Definición de rutas y anotaciones @swagger
@@ -89,6 +88,12 @@ api-backend/
    DATABASE='nombre_de_tu_bbdd'
    PASSWORD='tu_contraseña'
    DB_PORT='el número del puerto'
+   DB_SSL=''
+
+   # Opcional: descomentar solo en producción (Render/Supabase) en lugar de las variables locales anteriores
+   # DATABASE_URL='postgresql://usuario:password@host:xxxx/database'
+
+
    API_URL='http://localhost:<PORT>/api/v1'
    CORS_ORIGIN='http://localhost:<PORT>,http://localhost:xxxx'
    SECRET_KEY='tu_clave_secreta_para_tokens_jwt'
