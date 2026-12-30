@@ -22,7 +22,7 @@ const options = {
         servers: [
             {
                 url: process.env.API_URL || 'http://localhost:3000/api/v1',
-                description: 'Servidor local de la API'
+                description: 'Servidor de la API'
             }
         ],
         tags: [
