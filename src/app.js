@@ -21,12 +21,34 @@ app.use(express.json());
 app.use(cookieParser());
 
 // DOCUMENTACIÓN SWAGGER
-app.use('/api-docs' , (req, res, next) => {
-    res.removeHeader('content-Security-Policy');
-    next();
+app.use('/api-docs', (req, res, next) => {
+  res.removeHeader('content-Security-Policy');
+  next();
 },
-    swaggerUi.serve,
-    swaggerUi.setup(swaggerSpec));
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec));
+
+//RUTAS DE LA API
+app.use('/api/v1/users', userRouter);
+
+
+//ARRANQUE DEL SERVIDOR
+const baseUrl = process.env.API_URL
+  ? process.env.API_URL.replace('/api/v1', '')
+  : `http://localhost:${port}`;
+
+/*
+const getBaseUrl = () => {
+  if (process.env.API_URL) {
+    return process.env.API_URL.replace('/api/v1', '');
+  } else {
+    return `http://localhost:${port}`;
+  }
+};
+
+const baseUrl = getBaseUrl();
+*/
+
 
 // RUTA DE BIENVENIDA (Raíz)
 app.get('/', (req, res) => {
@@ -37,16 +59,8 @@ app.get('/', (req, res) => {
   });
 });
 
-//RUTAS DE LA API
-app.use('/api/v1/users', userRouter);
 
-//ARRANQUE DEL SERVIDOR
-const baseUrl = process.env.API_URL
-  ? process.env.API_URL.replace('/api/v1', '')
-  : `http://localhost:${port}`;
-
-
-app.listen(port,() => {
-    console.log(`servidor a la escucha del puerto ${port}`);
-    console.log(`Documentación Swagger en ${baseUrl}/api-docs`);;
+app.listen(port, () => {
+  console.log(`servidor a la escucha del puerto ${port}`);
+  console.log(`Documentación Swagger en ${baseUrl}/api-docs`);
 });
