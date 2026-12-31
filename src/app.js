@@ -19,6 +19,7 @@ app.use(helmet());
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());
+app.use(express.static('public')); // Sirve para archivos estáticos desde /images/...
 
 // DOCUMENTACIÓN SWAGGER
 app.use('/api-docs', (req, res, next) => {

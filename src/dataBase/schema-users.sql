@@ -54,3 +54,14 @@ CREATE TABLE public.messages (
     is_read BOOLEAN DEFAULT FALSE NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+
+--6. TABLA DE PORTIFOLIO MULTIMEDIA
+CREATE TABLE public.portfolio_items (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    profile_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+    media_url TEXT NOT NULL,
+    media_type VARCHAR(20) NOT NULL, -- 'image', 'audio', 'video'
+    title VARCHAR(100),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
