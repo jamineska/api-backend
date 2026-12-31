@@ -7,6 +7,7 @@ import swaggerUi from 'swagger-ui-express';
 import { corsOptions } from './config/corsConfig.js';
 import { swaggerSpec } from './config/swaggerConfig.js';
 import userRouter from './router/userRouter.js';
+import profileRouter from './router/profileRouter.js';
 
 
 // Aquí importaré los futuros routers: profilesRouter, messagesRouter, likesRouter
@@ -31,6 +32,7 @@ app.use('/api-docs', (req, res, next) => {
 
 //RUTAS DE LA API
 app.use('/api/v1/users', userRouter);
+app.use('/api/v1/profiles', profileRouter);
 
 
 //ARRANQUE DEL SERVIDOR

@@ -20,7 +20,7 @@ import {
     updateUserRoleAndStatus
 } from '../controllers/userController.js';
 
-const router = express.Router();
+const routerUser = express.Router();
 
 // ==========================================
 // 1. RUTAS ESTÁTICAS
@@ -48,7 +48,37 @@ const router = express.Router();
  *       500:
  *         $ref: '#/components/responses/ErrorServidor'
  */
-router.get('/', [validateJWT, isAdminRole], getAllUsers); // Obtener todos los usuarios (Solo Admin)
+routerUser.get('/', [validateJWT, isAdminRole], getAllUsers); // Obtener todos los usuarios (Solo Admin)
+
+
+/**
+ * @swagger
+ * /users:
+ *   post:
+ *     summary: Registrar un nuevo usuario (Público o Músico)
+ *     tags: [Autenticación]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UserInput'
+ *     responses:
+ *       201:
+ *         description: Usuario registrado correctamente
+ *       400:
+ *         $ref: '#/components/responses/SolicitudInvalida'
+ *       500:
+ *         $ref: '#/components/responses/ErrorServidor'
+ */
+routerUser.post('/', [ // Crear un nuevo usuario / Registro (Público o Músico)
+    check('name', 'El nombre es obligatorio').trim().notEmpty(),
+    check('email', 'Debe ser un correo electrónico válido').isEmail().normalizeEmail(),
+    check('password', 'La contraseña debe tener al menos 6 caracteres').isLength({ min: 6 }),
+    check('role', 'El rol debe ser public o musician').optional().isIn(['public', 'musician']),
+    validateInputs
+], createUser);
 
 
 /**
@@ -72,26 +102,7 @@ router.get('/', [validateJWT, isAdminRole], getAllUsers); // Obtener todos los u
  *       500:
  *         $ref: '#/components/responses/ErrorServidor'
  */
-router.post('/', [ // Crear un nuevo usuario / Registro (Público o Músico)
-    check('name', 'El nombre es obligatorio').trim().notEmpty(),
-    check('email', 'Debe ser un correo electrónico válido').isEmail().normalizeEmail(),
-    check('password', 'La contraseña debe tener al menos 6 caracteres').isLength({ min: 6 }),
-    check('role', 'El rol debe ser public o musician').optional().isIn(['public', 'musician']),
-    validateInputs
-], createUser);
-
-
-/**
- * @swagger
- * /users/logout:
- *   post:
- *     summary: Cerrar sesión del usuario
- *     tags: [Autenticación]
- *     responses:
- *       200:
- *         description: Sesión cerrada correctamente
- */
-router.post('/login', [ // Iniciar sesión
+routerUser.post('/login', [ // Iniciar sesión
     check('email', 'Debe ser un correo electrónico válido').isEmail().normalizeEmail(),
     check('password', 'La contraseña es obligatoria').notEmpty(),
     validateInputs
@@ -108,7 +119,7 @@ router.post('/login', [ // Iniciar sesión
  *       200:
  *         description: Sesión cerrada correctamente
  */
-router.post('/logout', logoutUser); // Cerrar sesión
+routerUser.post('/logout', logoutUser); // Cerrar sesión
 
 
 /**
@@ -125,7 +136,7 @@ router.post('/logout', logoutUser); // Cerrar sesión
  *       401:
  *         $ref: '#/components/responses/NoAutorizado'
  */
-router.get('/renew', validateJWT, renewToken); // Renovar token (ruta protegida)
+routerUser.get('/renew', validateJWT, renewToken); // Renovar token (ruta protegida)
 
 
 /**
@@ -146,7 +157,7 @@ router.get('/renew', validateJWT, renewToken); // Renovar token (ruta protegida)
  *       401:
  *         $ref: '#/components/responses/NoAutorizado'
  */
-router.get('/profile', validateJWT, getUserProfile); // Perfil propio (ruta protegida para cualquier usuario logueado)
+routerUser.get('/profile', validateJWT, getUserProfile); // Perfil propio (ruta protegida para cualquier usuario logueado)
 
 
 /**
@@ -184,7 +195,7 @@ router.get('/profile', validateJWT, getUserProfile); // Perfil propio (ruta prot
  *       500:
  *         $ref: '#/components/responses/ErrorServidor'
  */
-router.patch('/avatar', [validateJWT, uploadAvatarImg], updateAvatar); // Subir o actualizar foto de perfil
+routerUser.patch('/avatar', [validateJWT, uploadAvatarImg], updateAvatar); // Subir o actualizar foto de perfil
 
 
 /**
@@ -209,7 +220,7 @@ router.patch('/avatar', [validateJWT, uploadAvatarImg], updateAvatar); // Subir 
  *       401:
  *         $ref: '#/components/responses/NoAutorizado'
  */
-router.delete('/me', [ // Eliminar mi propia cuenta confirmando email y contraseña (Público o Músico)
+routerUser.delete('/me', [ // Eliminar mi propia cuenta confirmando email y contraseña (Público o Músico)
     validateJWT,
     check('email', 'El correo electrónico es obligatorio').isEmail().normalizeEmail(),
     check('password', 'La contraseña es obligatoria').notEmpty(),
@@ -248,7 +259,7 @@ router.delete('/me', [ // Eliminar mi propia cuenta confirmando email y contrase
  *       401:
  *         $ref: '#/components/responses/NoAutorizado'
  */
-router.get('/email/:email', [ // Buscar usuario por email
+routerUser.get('/email/:email', [ // Buscar usuario por email
     validateJWT,
     param('email', 'El email debe ser válido').isEmail(),
     validateInputs
@@ -283,7 +294,7 @@ router.get('/email/:email', [ // Buscar usuario por email
  *       401:
  *         $ref: '#/components/responses/NoAutorizado'
  */
-router.get('/:id', [ // Obtener usuario por ID (UUID)
+routerUser.get('/:id', [ // Obtener usuario por ID (UUID)
     validateJWT,
     param('id', 'El ID debe ser un UUID válido').isUUID(),
     validateInputs
@@ -322,7 +333,7 @@ router.get('/:id', [ // Obtener usuario por ID (UUID)
  *       401:
  *         $ref: '#/components/responses/NoAutorizado'
  */
-router.put('/:id', [ // Actualizar datos básicos de un usuario (nombre, email, avatar)
+routerUser.put('/:id', [ // Actualizar datos básicos de un usuario (nombre, email, avatar)
     validateJWT,
     param('id', 'El ID debe ser un UUID válido').isUUID(),
     check('name', 'El nombre no puede estar vacío').optional().trim().notEmpty(),
@@ -364,7 +375,7 @@ router.put('/:id', [ // Actualizar datos básicos de un usuario (nombre, email, 
  *       401:
  *         $ref: '#/components/responses/NoAutorizado'
  */
-router.patch('/:id/admin', [ // Cambiar rol o suspender cuenta (Exclusivo Admin)
+routerUser.patch('/:id/admin', [ // Cambiar rol o suspender cuenta (Exclusivo Admin)
     validateJWT,
     isAdminRole,
     param('id', 'El ID debe ser un UUID válido').isUUID(),
@@ -400,11 +411,11 @@ router.patch('/:id/admin', [ // Cambiar rol o suspender cuenta (Exclusivo Admin)
  *       500:
  *         $ref: '#/components/responses/ErrorServidor'
  */
-router.delete('/:id', [ // Eliminar un usuario (Exclusivo Admin)
+routerUser.delete('/:id', [ // Eliminar un usuario (Exclusivo Admin)
     validateJWT,
     isAdminRole,
     param('id', 'El ID debe ser un UUID válido').isUUID(),
     validateInputs
 ], deleteUserById);
 
-export default router;
+export default routerUser;
